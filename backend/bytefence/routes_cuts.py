@@ -33,6 +33,7 @@ class SessionHexIn(BaseModel):
 class SessionStreamIn(BaseModel):
     session_code: str
     stream_id: str = "default"
+    hex_body: str = ""
 
 
 class SessionIn(BaseModel):
@@ -50,6 +51,8 @@ def _finish(fn, *args, **kwargs):
             return fn(conn, *args, **kwargs)
     except Missing as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
 
 
 @router.post("/codec/len-over-buffer/enforce")
@@ -133,6 +136,7 @@ def dual_decoder_route(body: SessionStreamIn, user: dict = Depends(user_dep)):
         race_dual_decoder,
         body.session_code,
         body.stream_id,
+        body.hex_body,
         operator=user["display_name"],
     )
 

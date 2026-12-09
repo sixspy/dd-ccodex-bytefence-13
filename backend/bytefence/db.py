@@ -80,6 +80,15 @@ CREATE TABLE IF NOT EXISTS ingest_rejects (
   byte_len INTEGER NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS decode_claims (
+  id INTEGER PRIMARY KEY,
+  frame_digest TEXT NOT NULL UNIQUE,
+  session_code TEXT NOT NULL,
+  stream_id TEXT NOT NULL,
+  decoder_label TEXT NOT NULL,
+  claimed_at TEXT NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS memory_stability_log (
   id INTEGER PRIMARY KEY,
   captured_at TEXT NOT NULL,
@@ -96,6 +105,7 @@ CREATE INDEX IF NOT EXISTS idx_records_session ON official_records (session_code
 CREATE INDEX IF NOT EXISTS idx_drafts_session ON isolated_drafts (session_code, isolated_at);
 CREATE INDEX IF NOT EXISTS idx_reject_session ON ingest_rejects (session_code, rejected_at);
 CREATE INDEX IF NOT EXISTS idx_decode_open ON decode_sessions (status, opened_at);
+CREATE INDEX IF NOT EXISTS idx_claims_digest ON decode_claims (frame_digest);
 """
 
 
@@ -112,6 +122,7 @@ def connect() -> sqlite3.Connection:
     conn = sqlite3.connect(path)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON")
+    conn.execute("PRAGMA busy_timeout = 8000")
     return conn
 
 

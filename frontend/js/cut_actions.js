@@ -1,4 +1,4 @@
-export function buildCutBody(cut, sessionCode, streamId) {
+export function buildCutBody(cut, sessionCode, streamId, hexBody) {
   const base = { session_code: sessionCode, stream_id: streamId || "demo-stream" };
   if (cut === 10 || cut === 15) {
     if (cut === 15) {
@@ -6,7 +6,14 @@ export function buildCutBody(cut, sessionCode, streamId) {
     }
     return { session_code: sessionCode };
   }
-  if (cut === 12 || cut === 13) {
+  if (cut === 13) {
+    // 双解码器对打台：把当前载入的样本字节随切口送上同一块缓冲
+    if (hexBody) {
+      return { ...base, hex_body: hexBody };
+    }
+    return base;
+  }
+  if (cut === 12) {
     return base;
   }
   if (cut === 14) {

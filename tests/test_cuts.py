@@ -10,6 +10,9 @@ def test_fifteen_cuts_registered():
 def test_each_cut_pending(authed):
     client, headers = authed
     for mod in MODULES:
+        if mod.CUT_NO == 13:
+            # 切口 13 已落甲路径实现，不再是空桩；行为见 test_dual_decoder_race.py
+            continue
         if mod.CUT_NO == 15:
             response = client.post(mod.PATH, headers=headers, json={})
         elif mod.CUT_NO == 10:

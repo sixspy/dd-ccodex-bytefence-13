@@ -211,7 +211,7 @@ if (!window.Vue) {
       },
       async fireCut(cut) {
         const path = cut.path;
-        const body = buildCutBody(cut.cut, this.sessionCode, this.streamId);
+        const body = buildCutBody(cut.cut, this.sessionCode, this.streamId, this.chunkBody);
         const needAuth = cut.cut !== 15 || true;
         try {
           const res = await request(path, {
@@ -220,6 +220,11 @@ if (!window.Vue) {
             token: needAuth ? this.token : undefined,
           });
           this.pendingText = res.detail || "切口待写";
+          if (res.pending === false && this.sessionCode) {
+            await this.loadSession(this.sessionCode);
+            this.perf = await request("/api/fence/perf/snapshot", { token: this.token });
+            this.recordStats = await request("/api/fence/records/stats", { token: this.token });
+          }
         } catch (err) {
           this.error = err.message;
         }

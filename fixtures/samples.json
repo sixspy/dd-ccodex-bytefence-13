@@ -47,5 +47,12 @@
     "kind": "stress",
     "note": "0x0004 + 0x0005 组合",
     "hex_preview": ""
+  },
+  {
+    "sample_code": "SMP-DUAL-DEC-13",
+    "title": "双解码器对打夹具",
+    "kind": "stress",
+    "note": "合法单载荷帧，双路同缓冲解码争用复现",
+    "hex_preview": ""
   }
 ]
